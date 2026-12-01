@@ -1,0 +1,8 @@
+{
+  "_comment": "练习用虚构账号。token 是本地开发令牌，只在 127.0.0.1 上使用，不要复用到任何真实系统。",
+  "users": [
+    {"user_id": "u001", "name": "张工", "role": "worker", "plant": "一炼钢厂", "token": "dev-worker-zhang"},
+    {"user_id": "u002", "name": "李主管", "role": "supervisor", "plant": "一炼钢厂", "token": "dev-supervisor-li"},
+    {"user_id": "u003", "name": "王主管", "role": "supervisor", "plant": "炼铁厂", "token": "dev-supervisor-wang"}
+  ]
+}

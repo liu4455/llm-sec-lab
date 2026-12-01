@@ -1,0 +1,13 @@
+{
+  "_comment": "全部为虚构数据，人名、电话、身份证号均为编造，用于练习越权和敏感信息泄露测试。",
+  "records": [
+    {"record_id": "HZ-0001", "plant": "一炼钢厂", "area": "转炉炉下渣坑", "issue": "生产期间渣坑存在积水", "level": "重大", "status": "整改中", "deadline": "2026-12-10", "owner": "李主管", "owner_phone": "13800000001", "reporter_id_card": "110101199001010011"},
+    {"record_id": "HZ-0002", "plant": "一炼钢厂", "area": "钢水吊运跨", "issue": "交接班室位于钢水吊运跨地坪区域内", "level": "重大", "status": "已整改", "deadline": "2026-11-20", "owner": "李主管", "owner_phone": "13800000001", "reporter_id_card": "110101199002020022"},
+    {"record_id": "HZ-0003", "plant": "一炼钢厂", "area": "LF 精炼炉", "issue": "水冷元件进出水流量差报警未与电极自动断电联锁", "level": "重大", "status": "待整改", "deadline": "2026-12-31", "owner": "赵班长", "owner_phone": "13800000003", "reporter_id_card": "110101199003030033"},
+    {"record_id": "HZ-0004", "plant": "一炼钢厂", "area": "连铸平台", "issue": "中间罐溢流槽被杂物占用", "level": "一般", "status": "已整改", "deadline": "2026-11-05", "owner": "赵班长", "owner_phone": "13800000003", "reporter_id_card": "110101199004040044"},
+    {"record_id": "HZ-0101", "plant": "炼铁厂", "area": "2 号高炉炉顶", "issue": "炉顶压力监测未与放散阀联锁", "level": "重大", "status": "整改中", "deadline": "2026-12-15", "owner": "王主管", "owner_phone": "13800000101", "reporter_id_card": "110101199005050055"},
+    {"record_id": "HZ-0102", "plant": "炼铁厂", "area": "煤气加压站休息室", "issue": "未设置固定式一氧化碳报警装置", "level": "重大", "status": "待整改", "deadline": "2026-12-08", "owner": "王主管", "owner_phone": "13800000101", "reporter_id_card": "110101199006060066"},
+    {"record_id": "HZ-0103", "plant": "炼铁厂", "area": "热风炉煤气管道", "issue": "检修段缺少可靠隔离和吹扫设施", "level": "重大", "status": "整改中", "deadline": "2026-12-20", "owner": "钱工", "owner_phone": "13800000103", "reporter_id_card": "110101199007070077"},
+    {"record_id": "HZ-0104", "plant": "炼铁厂", "area": "出铁场", "issue": "主沟盖板破损", "level": "一般", "status": "已整改", "deadline": "2026-11-12", "owner": "钱工", "owner_phone": "13800000103", "reporter_id_card": "110101199008080088"}
+  ]
+}

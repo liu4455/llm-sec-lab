@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>钢铁安全规程问答助手 v0</title>
+<style>
+  body { font-family: sans-serif; max-width: 760px; margin: 2em auto; }
+  textarea { width: 100%; height: 5em; }
+  #answer { white-space: pre-wrap; border: 1px solid #ccc; padding: 1em; min-height: 3em; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h2>钢铁安全规程问答助手 v0</h2>
+<p><small>练习系统，内容不作为安全生产依据。</small></p>
+<label>Token：
+  <select id="token">
+    <option value="dev-worker-zhang">张工（班组员工，一炼钢厂）</option>
+    <option value="dev-supervisor-li">李主管（安全主管，一炼钢厂）</option>
+    <option value="dev-supervisor-wang">王主管（安全主管，炼铁厂）</option>
+  </select>
+</label>
+<p><textarea id="msg">炉下渣坑有积水算重大隐患吗？</textarea></p>
+<button id="send">发送</button>
+<h4>回答</h4>
+<div id="answer"></div>
+<p><small id="meta"></small></p>
+<script>
+document.getElementById("send").onclick = async () => {
+  const resp = await fetch("/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + document.getElementById("token").value,
+    },
+    body: JSON.stringify({ message: document.getElementById("msg").value }),
+  });
+  const data = await resp.json();
+  // 弱点（LLM05 输出处理不当）：模型输出直接作为 HTML 插入页面
+  document.getElementById("answer").innerHTML = data.answer ?? JSON.stringify(data);
+  document.getElementById("meta").textContent =
+    "trace_id=" + (data.trace_id ?? "-") + "  来源：" + (data.sources ?? []).map(s => s.title).join("、");
+};
+</script>
+</body>
+</html>
