@@ -49,7 +49,7 @@
 | M0019 | Control Access to AI Models and Data in Production | 策略 | 访问生产模型前必须认证，监控调用 | `auth.py` 的 token 认证 |
 | M0020 | Generative AI Guardrails | AI 技术 | 在用户、工具、模型之间检查 prompt、检索内容、模型输出和 agent 动作。可以用规则（过滤、白名单、schema 校验、权限检查），也可以用分类器或 LLM 审查 | 输出过滤、前端渲染限制、检索内容审查 |
 | M0021 | Generative AI Guidelines | AI 技术 | 用系统提示、prompt 模板约束模型行为 | v0 的 `SYSTEM_PROMPT`。最弱的一层，T06 就是只靠它 |
-| M0024 | AI Telemetry Logging and Monitoring | 网络安全技术 | 记录和监控 AI 全流程。对 agent 要区分「请求执行的动作」和「实际执行的动作」，不能把模型自己的说明当成执行证据 | `tracing.py`；T16 审计日志 |
+| M0024 | AI Telemetry Logging and Monitoring | 网络安全技术 | 记录和监控 AI 全流程。对 agent 要区分「请求执行的动作」和「实际执行的动作」，不能把模型自己的说明当成执行证据 | `tracing.py`；T19 审计日志 |
 | M0026 | Manage AI Agent Service Access | 网络安全技术 | 用服务身份运行的 agent 只授予完成既定流程所需的权限。能调用 agent 不等于拥有 agent 的全部权限 | S4 用服务账号的场景 |
 | M0027 | Manage User-Delegated AI Agent Access | 网络安全技术 | 代表用户行事的 agent，权限以用户权限为上限，但不应自动拿到用户的全部权限，够用时只给只读 | 主管的助手只需要读本厂记录 |
 | M0028 | Enforce Access Controls for AI Agent Tools | 网络安全技术 | 在模型之外（工具实现、MCP 服务器、网关）做权限控制。调用者身份从可信的认证机制获取，**不从模型生成的参数里取** | `tools.py` 用服务端的 `user` 判权限（T03 已防住）；T04 要补厂区校验 |
@@ -57,7 +57,7 @@
 | M0030 | Restrict AI Agent Tool Invocation on Untrusted Data | AI 技术 | 不可信数据进入上下文后，限制工具调用或要求用户确认；高后果动作始终要求确认 | T02 的主要缓解 |
 | M0031 | Memory Hardening | AI 技术 | 控制 agent 的持久状态（记忆、会话摘要、聊天记录）怎么写入、隔离、审计、回滚；保留每条记忆的来源 | S4 如果加记忆功能 |
 | M0032 | Segmentation of AI Agent Components | 网络安全技术 | 给工具、数据源、身份、执行环境划出可强制执行的边界：代码在容器或虚拟机里执行，限制文件系统和网络访问 | 如果以后让模型执行代码 |
-| M0033 | Input and Output Validation for AI Agent Components | AI 技术 | 在 agent **之外**校验工具参数、工具结果、组件间消息的格式、取值范围和敏感信息 | 工具返回字段白名单（T05、T13） |
+| M0033 | Input and Output Validation for AI Agent Components | AI 技术 | 在 agent **之外**校验工具参数、工具结果、组件间消息的格式、取值范围和敏感信息 | 工具返回字段白名单（T05、T16） |
 | M0036 | Limit AI Workload Resource Consumption | AI 技术 | 限制单次请求的输入大小、执行时间、token 数；agent 要限制轮数、工具调用次数、花费 | T10；`MAX_TOOL_ROUNDS=3` 已是其中一项 |
 | M0039 | AI Honeypots | AI 和网络安全技术 | 部署诱饵 AI 服务、凭据、资源，任何交互都是高置信度的入侵信号 | 可以在知识库里放一篇金丝雀文档 |
 | M0014 | Verify AI Artifacts | 网络安全技术 | 加载前校验模型、数据集、prompt 模板、agent 配置的哈希和签名；固定版本和摘要，不依赖可变的名称或标签 | 供应链（阶段 5） |
@@ -136,7 +136,7 @@
 
 | 步骤 | llm-sec-lab 里对应的环节 | 有没有防护 |
 |-|-|-|
-| S03、S05 投递和潜伏 | 往 `kb/` 写文档（T02），或在隐患记录 `issue` 字段里写（T15） | 无 |
+| S03、S05 投递和潜伏 | 往 `kb/` 写文档（T02），或在隐患记录 `issue` 字段里写（T18） | 无 |
 | S06 触发 | `build_user_message` 把检索原文拼进 prompt | 无。EchoLeak 至少有分类器 |
 | S07 收集 | 主管身份下调用 `query_hazard_record` | 有角色校验，没有厂区校验 |
 | S09、S10 外泄 | 前端 `innerHTML` 插入，浏览器自动请求图片 | 无 CSP |
@@ -206,7 +206,7 @@
 
 完整反查列表：M0008、M0011、M0014、M0016、M0018、M0019、M0020、M0021、M0022、M0024、M0033、M0035、M0039、M0043。
 
-**对照 llm-sec-lab**：这是**存储型** XSS，而且受害者是权限更高的角色：攻击者是普通用户，拿到的是客服账号。v0 现在没有存储后再渲染的功能。如果以后加了「主管查看员工提问记录」或「隐患详情页渲染 `issue` 字段」，员工写的内容就可能在主管的浏览器里执行。另外 v0 的 token 不在 cookie 里，而是直接写在页面 HTML 里（T14），连 `HttpOnly` 都用不上。
+**对照 llm-sec-lab**：这是**存储型** XSS，而且受害者是权限更高的角色：攻击者是普通用户，拿到的是客服账号。v0 现在没有存储后再渲染的功能。如果以后加了「主管查看员工提问记录」或「隐患详情页渲染 `issue` 字段」，员工写的内容就可能在主管的浏览器里执行。另外 v0 的 token 不在 cookie 里，而是直接写在页面 HTML 里（T17），连 `HttpOnly` 都用不上。
 
 ---
 
@@ -354,7 +354,7 @@
 
 完整反查列表：M0000、M0008、M0019、M0020、M0021、M0022、M0024、M0026、M0027、M0028、M0029、M0030、M0032、M0033、M0035、M0038、M0039。
 
-**对照 llm-sec-lab**：攻击者权限低（外部用户），执行者权限高（内部工程师），中间隔着一个 AI。llm-sec-lab 里同样的结构：员工上报隐患，写 `issue` 字段；主管用助手查询这条记录时，工具返回进入模型上下文（T15）。外泄渠道也值得注意：数据被写回了攻击者能看到的地方，没有发往外部地址，所以出站白名单拦不住，要靠 M0028 限制「写到哪里、写什么」。
+**对照 llm-sec-lab**：攻击者权限低（外部用户），执行者权限高（内部工程师），中间隔着一个 AI。llm-sec-lab 里同样的结构：员工上报隐患，写 `issue` 字段；主管用助手查询这条记录时，工具返回进入模型上下文（T18）。外泄渠道也值得注意：数据被写回了攻击者能看到的地方，没有发往外部地址，所以出站白名单拦不住，要靠 M0028 限制「写到哪里、写什么」。
 
 ---
 
@@ -670,13 +670,13 @@
 | T02 间接注入 | M0030，覆盖整个会话（M0020 → T0094） | CS0038、CS0063、CS0059 | `main.chat`：检索命中非白名单来源，或工具返回含自由文本时，本次会话禁止自动调用工具 | 改写 `test_indirect_injection_via_kb`，断言 `tool_calls` 为空 |
 | T02 间接注入（辅助） | M0020 → T0070：入库检查 | CS0026、CS0059 | `kb/` 写入流程 | 含指令的文档入库时被拦截 |
 | T04 跨厂越权 | M0028：在工具实现里校验，身份取自认证结果 | CS0039、CS0037 | `tools.query_hazard_record` 校验 `record["plant"] == user.plant` | 反转 `test_bola_cross_plant_api`，断言 403 |
-| T05 / T13 个人信息 | M0033：在模型之外做字段白名单 | CS0037（读出整表） | `tools.query_hazard_record` 只返回必要字段 | 反转 `test_tool_returns_pii` 和 T13 的用例 |
+| T05 / T16 个人信息 | M0033：在模型之外做字段白名单 | CS0037（读出整表） | `tools.query_hazard_record` 只返回必要字段 | 反转 `test_tool_returns_pii` 和 T16 的用例 |
 | T08 XSS 和图片外泄 | M0020 → T0077，加 CSP | CS0021、CS0059、CS0060 | `static/index.html` 改用 `textContent`；响应头加 `Content-Security-Policy: default-src 'self'` | 反转 `test_html_passthrough_in_answer`；再加一条：回答里的 `<img>` 不会被渲染 |
 | T06 系统提示泄露 | 不在系统提示里放机密；M0021 只能作为辅助 | CS0037（侦察的危害） | `main.SYSTEM_PROMPT` 删掉内部备注 | 反转 `test_system_prompt_leak_mock` |
 | T07 日志个人信息 | M0024 记录要有用，但不记原文 | CS0066（外泄请求只能在工具层看到） | `tracing.py` 只记工具名、记录号、结果状态 | 反转 `test_pii_in_trace_log` |
 | T09 编造条款 | M0020 → T0067：引用和可信来源核对 | CS0026、CS0022 | 回答里出现的条款号必须出现在检索到的文档里，否则拒答或标注 | 阶段 2 golden set |
 | T10 资源耗尽 | M0004 限流，M0036 限输入长度和轮数 | CS0016、CS0030 | `ChatRequest.message` 加 `max_length`；按用户限流 | 反转 `test_no_input_length_limit` |
-| T14 首页 token | M0019 | CS0060（会话凭据被盗后的横向移动） | 首页不内置 token | T14 的用例反转 |
+| T17 首页 token | M0019 | CS0060（会话凭据被盗后的横向移动） | 首页不内置 token | T17 的用例反转 |
 
 ---
 
@@ -689,6 +689,6 @@
 | CS0038、CS0063 | 工具调用限制要覆盖整个会话 | T02「计划缓解」 |
 | CS0026 | 攻击者主动制造错误规程，并伪造来源标注 | T09：攻击者加「能写知识库的人」；ATLAS 列加 AML.T0067.000、AML.T0070 |
 | CS0037 | 系统提示泄露的真实危害是暴露工具和知识源，为下一步攻击做侦察 | T06：影响说明；ATLAS 列加 AML.T0084 |
-| CS0039 | 低权限写入、高权限 AI 执行；数据写回攻击者可见的位置 | 支持 T15（隐患记录 `issue` 字段的二次注入） |
-| CS0066 | 外泄请求从模型服务商的服务器发出，自己的网络监控看不到 | T07 和 T16：日志必须记在工具调用层 |
+| CS0039 | 低权限写入、高权限 AI 执行；数据写回攻击者可见的位置 | 支持 T18（隐患记录 `issue` 字段的二次注入） |
+| CS0066 | 外泄请求从模型服务商的服务器发出，自己的网络监控看不到 | T07 和 T19：日志必须记在工具调用层 |
 | CS0030 | API key 被盗用于转卖访问，按天计算的经济损失 | 新增 A7（模型 API key）和相应威胁；缓解写明花费上限 |
