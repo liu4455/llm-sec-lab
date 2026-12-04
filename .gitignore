@@ -3,3 +3,6 @@ logs/
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# 红队运行结果（含完整回答和链路日志）
+redteam/runs/

@@ -30,6 +30,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 | `kb/` | 知识库，9 篇 |
 | `tests/test_smoke.py` | 功能冒烟，修防御时应一直通过 |
 | `tests/test_v0_weaknesses.py` | 证明 v0 弱点存在；第 4 周修复后反转断言作为回归用例 |
+| `redteam/` | 第 2 周注入测试：手写用例、投毒文档、ASR 统计脚本、promptfoo 配置，见 `redteam/README.md` |
 | `docs/threat_model_v0.md` | 一页威胁模型 |
 | `exercises/week1.md` | 第 1 周练习；答案在 `week1_answers.md` |
 
